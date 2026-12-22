@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z4wa9 Gaming</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070914;color:white;font-family:Arial,sans-serif}
+header{height:70px;background:#10172a;border-bottom:1px solid #00eaff66;display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:900;color:#00eaff;letter-spacing:3px}
+header a{color:white;text-decoration:none;margin:0 10px}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:20px;padding:25px;max-width:1450px;margin:auto}
+aside,.card{background:#111a30;border:1px solid #263957;border-radius:16px;padding:20px}
+aside{height:max-content;position:sticky;top:90px}
+aside h3{color:#00eaff;margin-bottom:20px}
+aside a{display:block;text-decoration:none;color:#ddd;padding:14px;margin:7px 0;background:#ffffff09;border-radius:9px}
+aside a:hover{background:#00eaff22;color:#00eaff}
+.download{background:linear-gradient(90deg,#00c8ff,#087cff);text-align:center;font-weight:bold}
+main{min-width:0}
+.hero{padding:30px;background:linear-gradient(120deg,#101d3c,#17102d);border:1px solid #00eaff55;border-radius:17px;margin-bottom:20px}
+.hero h1{font-size:34px;margin-bottom:12px}
+.hero h1 span{color:#00eaff}
+.hero p{color:#aab9d0;line-height:1.8}
+.card{padding:0;overflow:hidden}
+.game-title{padding:18px;border-bottom:1px solid #263957;display:flex;justify-content:space-between}
+.game-title span{color:#00eaff}
+#game{height:570px;position:relative;background:#050510}
+canvas{display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+.stat{background:#080e20dd;border:1px solid #00eaff;padding:9px 13px;border-radius:10px;text-align:center}
+.stat small{display:block;color:#00eaff;font-size:10px;margin-bottom:5px}
+.stat b{font-size:19px}
+.actions{padding:17px;text-align:center}
+button{background:linear-gradient(90deg,#00d9ee,#087cff);color:white;border:0;padding:13px 25px;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px}
+#gameOver{position:absolute;inset:0;background:#03040fee;display:none;align-items:center;justify-content:center;text-align:center;z-index:5}
+.panel{background:#111a30;padding:30px;border:1px solid #00eaff;border-radius:18px;width:85%;max-width:320px}
+.panel h2{color:#ff287c;margin-bottom:15px}
+.mobile{display:none;position:absolute;bottom:15px;left:15px;right:15px;justify-content:space-between;z-index:3;pointer-events:none}
+.mobile button{pointer-events:auto;width:60px;height:60px;border-radius:50%;font-size:22px;padding:0;touch-action:none}
+footer{text-align:center;color:#8494ad;padding:25px}
+@media(max-width:750px){
+.layout{grid-template-columns:1fr;padding:12px}
+aside{position:static;order:2}
+.hero h1{font-size:26px}
+#game{height:65vh;min-height:400px}
+.mobile{display:flex}
+header nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Z4WA9</div>
+<nav>
+<a href="#home">الرئيسية</a>
+<a href="#play">اللعبة</a>
+<a href="#about">حول الموقع</a>
+</nav>
+</header>
+
+<div class="layout" id="home">
+
+<aside>
+<h3>القائمة الرئيسية</h3>
+<a href="#home">🏠 الرئيسية</a>
+<a href="#play">🏎️ العب الآن</a>
+<a href="#about">⭐ حول اللعبة</a>
+<a class="download" href="z4wa9.apk" download>⬇ تحميل APK</a>
+<p style="font-size:11px;color:#9aabc3;line-height:1.7;margin-top:12px">
+ضع ملف التطبيق الحقيقي باسم z4wa9.apk بجانب index.html حتى يعمل التحميل.
+</p>
+</aside>
+
+<main>
+<section class="hero">
+<h1>مرحبا بك في <span>Z4wa9</span></h1>
+<p>عالم الألعاب والسرعة! تحدّى العقبات وحطّم أرقامك القياسية في لعبة السباق ثلاثية الأبعاد.</p>
+</section>
+
+<section class="card" id="play">
+<div class="game-title">
+<strong>🏎️ Z4wa9 Racing 3D</strong>
+<span>LIVE GAME</span>
+</div>
+
+<div id="game">
+<div class="hud">
+<div class="stat"><small>SCORE</small><b id="score">0</b></div>
+<div class="stat"><small>LEVEL</small><b id="level">1</b></div>
+<div class="stat"><small>SPEED</small><b id="speed">1.0x</b></div>
+</div>
+
+<div class="mobile">
+<button id="left">◀</button>
+<button id="right">▶</button>
+</div>
+
+<div id="gameOver">
+<div class="panel">
+<h2>GAME OVER</h2>
+<p>النقاط: <b id="finalScore">0</b></p>
+<p>المستوى: <b id="finalLevel">1</b></p>
+<button onclick="restart()">إعادة اللعب ↻</button>
+</div>
+</div>
+</div>
+
+<div class="actions">
+<button onclick="startGame()">▶ ابدأ اللعب</button>
+<button onclick="togglePause()">Ⅱ إيقاف / متابعة</button>
+</div>
+</section>
+
+<section id="about" style="margin-top:20px" class="hero">
+<h2 style="color:#00eaff;margin-bottom:12px">عن Z4wa9 Gaming</h2>
+<p>منصة ألعاب Z4wa9. استمتع بالسباق، تفادى العقبات، واجمع أكبر عدد من النقاط!</p>
+</section>
+</main>
+</div>
+
+<footer>© 2026 Z4wa9 Gaming</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const host=document.getElementById("game");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x050510);
+scene.fog=new THREE.Fog(0x050510,25,110);
+
+const camera=new THREE.PerspectiveCamera(65,1,.1,200);
+camera.position.set(0,7,11);
+camera.lookAt(0,0,-6);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+host.insertBefore(renderer.domElement,host.firstChild);
+
+scene.add(new THREE.AmbientLight(0xffffff,.8));
+const light=new THREE.PointLight(0x00eaff,2,60);
+light.position.set(0,10,0);
+scene.add(light);
+
+function makeBox(w,h,d,color,glow=0){
+return new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+new THREE.MeshStandardMaterial({
+color,emissive:glow,emissiveIntensity:1.1
+}));
+}
+
+// الطريق
+const road=makeBox(12,.3,130,0x151525);
+road.position.set(0,-.2,-45);
+scene.add(road);
+
+for(const x of [-6,6]){
+const edge=makeBox(.16,.12,130,0x00eaff,0x00eaff);
+edge.position.set(x,.05,-45);
+scene.add(edge);
+}
+
+// خطوط الطريق
+const lines=[];
+for(let i=0;i<20;i++){
+for(const x of [-2,2]){
+const line=makeBox(.09,.04,2.5,0x00eaff,0x00eaff);
+line.position.set(x,.02,-i*6);
+scene.add(line);
+lines.push(line);
+}}
+
+// أضواء ومباني جانبية
+const buildings=[];
+for(let i=0;i<30;i++){
+for(const side of [-1,1]){
+const h=2+Math.random()*6;
+const b=makeBox(2,h,2,0x101a35,0x061b55);
+b.position.set(side*10,h/2,-i*6);
+scene.add(b);
+buildings.push(b);
+}}
+ 
+// النجوم
+const positions=[];
+for(let i=0;i<200;i++){
+positions.push((Math.random()-.5)*70,10+Math.random()*20,-Math.random()*120);
+}
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+scene.add(new THREE.Points(starGeometry,
+new THREE.PointsMaterial({color:0x9deeff,size:.16})));
+
+// السيارة
+const car=new THREE.Group();
+const body=makeBox(1.4,.65,2.4,0xff176f,0x550020);
+body.position.y=.65;
+car.add(body);
+
+const roof=makeBox(1,.55,1.15,0x10213a,0x061a36);
+roof.position.set(0,1.2,-.15);
+car.add(roof);
+
+const glass=makeBox(.85,.3,.07,0x00eaff,0x00eaff);
+glass.position.set(0,1.28,-.73);
+car.add(glass);
+
+const spoiler=makeBox(1.8,.12,.3,0xff287c,0x550020);
+spoiler.position.set(0,1.35,1);
+car.add(spoiler);
+
+const wheels=[];
+for(const x of [-.73,.73]){
+for(const z of [-.75,.75]){
+const w=new THREE.Mesh(
+new THREE.CylinderGeometry(.32,.32,.2,16),
+new THREE.MeshStandardMaterial({color:0x080808}));
+w.rotation.z=Math.PI/2;
+w.position.set(x,.38,z);
+car.add(w);
+wheels.push(w);
+}}
+
+for(const x of [-.45,.45]){
+const lamp=makeBox(.25,.13,.08,0x00eaff,0x00eaff);
+lamp.position.set(x,.8,-1.2);
+car.add(lamp);
+}
+car.position.set(0,0,4);
+scene.add(car);
+
+// العقبات
+const obstacles=[];
+const lanes=[-4,0,4];
+
+function createObstacle(){
+const g=new THREE.Group();
+const colors=[0xff1744,0xffa500,0x9d4dff];
+const c=colors[Math.floor(Math.random()*3)];
+const cube=makeBox(1.4,1.2,1.4,c,c);
+cube.position.y=.65;
+g.add(cube);
+g.position.set(lanes[Math.floor(Math.random()*3)],0,-85);
+scene.add(g);
+obstacles.push(g);
+}
+
+// حالة اللعبة
+let score=0,level=1,speed=.35;
+let playerLane=1,targetX=0;
+let spawnTimer=0,lastTime=performance.now();
+let running=false,paused=false,raf;
+
+function moveLeft(){
+if(!running||paused)return;
+playerLane=Math.max(0,playerLane-1);
+targetX=lanes[playerLane];
+}
+function moveRight(){
+if(!running||paused)return;
+playerLane=Math.min(2,playerLane+1);
+targetX=lanes[playerLane];
+}
+
+window.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")moveLeft();
+if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")moveRight();
+});
+function bind(id,fn){
+document.getElementById(id).addEventListener("pointerdown",e=>{
+e.preventDefault();fn();
+});
+}
+bind("left",moveLeft);
+bind("right",moveRight);
+
+function collision(a,b){
+return Math.abs(a.position.x-b.position.x)<1.3 &&
+Math.abs(a.position.z-b.position.z)<2;
+}
+
+function endGame(){
+running=false;
+document.getElementById("finalScore").textContent=Math.floor(score);
+document.getElementById("finalLevel").textContent=level;
+document.getElementById("gameOver").style.display="flex";
+}
+
+function restart(){
+cancelAnimationFrame(raf);
+obstacles.forEach(o=>scene.remove(o));
+obstacles.length=0;
+score=0;level=1;speed=.35;
+playerLane=1;targetX=0;spawnTimer=0;
+car.position.set(0,0,4);
+document.getElementById("gameOver").style.display="none";
+running=true;paused=false;
+lastTime=performance.now();
+animate();
+}
+
+function startGame(){
+if(!running)restart();
+else if(paused)togglePause();
+}
+
+function togglePause(){
+if(!running)return;
+paused=!paused;
+if(!paused){
+lastTime=performance.now();
+animate();
+}
+}
+
+function animate(now=performance.now()){
+if(!running||paused)return;
+raf=requestAnimationFrame(animate);
+
+const dt=Math.min((now-lastTime)/16.67,2);
+lastTime=now;
+
+// حركة السيارة
+car.position.x+=(targetX-car.position.x)*.18*dt;
+wheels.forEach(w=>w.rotation.x+=speed*dt);
+
+// الطريق
+lines.forEach(l=>{
+l.position.z+=speed*dt*1.5;
+if(l.position.z>8)l.position.z-=120;
+});
+
+buildings.forEach(b=>{
+b.position.z+=speed*dt;
+if(b.position.z>12)b.position.z-=180;
+});
+
+// العقبات
+spawnTimer+=dt;
+if(spawnTimer>Math.max(24,75-level*3)){
+createObstacle();
+spawnTimer=0;
+}
+
+for(let i=obstacles.length-1;i>=0;i--){
+const o=obstacles[i];
+o.position.z+=speed*dt;
+o.rotation.y+=.008*dt;
+
+if(collision(car,o)){
+endGame();
+break;
+}
+
+if(o.position.z>12){
+scene.remove(o);
+obstacles.splice(i,1);
+score+=10;
+}
+}
+
+speed=Math.min(.9,speed+.00015*dt);
+level=Math.floor(score/100)+1;
+
+document.getElementById("score").textContent=Math.floor(score);
+document.getElementById("level").textContent=level;
+document.getElementById("speed").textContent=(speed/.35).toFixed(1)+"x";
+
+renderer.render(scene,camera);
+}
+
+// حجم الشاشة
+function resize(){
+const w=host.clientWidth,h=host.clientHeight;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
+}
+window.addEventListener("resize",resize);
+resize();
+renderer.render(scene,camera);
+</script>
+</body>
+</html>
